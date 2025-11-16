@@ -1,0 +1,527 @@
+import React, { useState, useMemo } from 'react';
+import { Search, BookOpen, FileText, Video, Award, Download, Star, Calendar, FileCheck, Filter, X, Menu, ExternalLink, Mail, Phone, Globe } from 'lucide-react';
+
+const CosoDoLibrary = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Tous');
+  const [selectedResource, setSelectedResource] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sortBy, setSortBy] = useState('recent');
+
+  const resources = [
+    {
+      id: 1,
+      type: 'LIVRE',
+      title: 'Le Droit des Coopératives en Afrique',
+      author: 'Dr. Jean-Baptiste Fouda, Université de Yaoundé II',
+      description: 'Analyse complète des aspects juridiques des coopératives avec des exemples spécifiques aux contextes africains. Couvre la législation camerounaise et les pratiques comparées.',
+      year: 2023,
+      pages: 324,
+      rating: 4.8,
+      downloads: 1247,
+      tags: ['Droit', 'Législation', 'Afrique', 'Cameroun']
+    },
+    {
+      id: 2,
+      type: 'LIVRE',
+      title: 'Coopératives et Développement en Afrique Centrale',
+      author: 'Prof. Marie Ngozi, CIRAD',
+      description: 'Étude approfondie des modèles coopératifs en Afrique centrale et leur impact sur le développement socio-économique local.',
+      year: 2024,
+      pages: 289,
+      rating: 4.6,
+      downloads: 956,
+      tags: ['Développement', 'Afrique Centrale', 'Économie']
+    },
+    {
+      id: 3,
+      type: 'LIVRE',
+      title: 'Les Coopératives: Un Outil de Développement Durable',
+      author: 'Alliance Coopérative Internationale - Afrique',
+      description: 'Guide des bonnes pratiques en matière de gestion coopérative avec focus sur la durabilité environnementale et sociale.',
+      year: 2023,
+      pages: 198,
+      rating: 4.7,
+      downloads: 1123,
+      tags: ['Durabilité', 'Environnement', 'Bonnes Pratiques']
+    },
+    {
+      id: 4,
+      type: 'GUIDE',
+      title: 'Manuel de Gestion Coopérative pour l\'Afrique',
+      author: 'FAO - Bureau Régional Afrique',
+      description: 'Guide pratique complet pour les gestionnaires de coopératives incluant comptabilité, gouvernance et développement organisationnel.',
+      year: 2024,
+      pages: 156,
+      rating: 4.9,
+      downloads: 1589,
+      tags: ['Gestion', 'Comptabilité', 'Gouvernance']
+    },
+    {
+      id: 5,
+      type: 'GUIDE',
+      title: 'Kit de Formation Coopérative',
+      author: 'Réseau des Coopératives d\'Afrique',
+      description: 'Matériel didactique complet pour formateurs incluant modules, exercices pratiques et études de cas camerounaises.',
+      year: 2023,
+      pages: 245,
+      rating: 4.8,
+      downloads: 1345,
+      tags: ['Formation', 'Pédagogie', 'Cas Pratiques']
+    },
+    {
+      id: 6,
+      type: 'ARTICLE',
+      title: 'Réussites des Coopératives Agricoles au Cameroun',
+      author: 'Revue Africaine d\'Économie Coopérative',
+      description: 'Analyse détaillée de 15 cas de réussite de coopératives agricoles camerounaises avec méthodologies et facteurs de succès.',
+      year: 2024,
+      pages: 23,
+      rating: 4.5,
+      downloads: 678,
+      tags: ['Agriculture', 'Success Stories', 'Cameroun']
+    },
+    {
+      id: 7,
+      type: 'ARTICLE',
+      title: 'Le Droit Coopératif dans l\'Espace OHADA',
+      author: 'Journal de Droit Africain',
+      description: 'Analyse comparative des législations coopératives dans les pays OHADA avec focus sur les harmonisations nécessaires.',
+      year: 2023,
+      pages: 31,
+      rating: 4.6,
+      downloads: 534,
+      tags: ['OHADA', 'Droit', 'Législation Comparée']
+    },
+    {
+      id: 8,
+      type: 'RAPPORT',
+      title: 'Impact des Coopératives sur le Développement Rural',
+      author: 'Banque Mondiale - Bureau Cameroun',
+      description: 'Rapport d\'évaluation de l\'impact socio-économique des coopératives rurales au Cameroun avec recommandations politiques.',
+      year: 2024,
+      pages: 127,
+      rating: 4.7,
+      downloads: 892,
+      tags: ['Développement Rural', 'Impact', 'Politique']
+    },
+    {
+      id: 9,
+      type: 'RAPPORT',
+      title: 'Genre et Inclusion dans les Coopératives Africaines',
+      author: 'ONU Femmes - Afrique',
+      description: 'Étude sur la participation des femmes dans les coopératives avec stratégies d\'amélioration de l\'inclusion.',
+      year: 2023,
+      pages: 89,
+      rating: 4.4,
+      downloads: 723,
+      tags: ['Genre', 'Inclusion', 'Femmes']
+    },
+    {
+      id: 10,
+      type: 'VIDÉO',
+      title: 'Les 7 Principes Coopératifs Expliqués',
+      author: 'UCPC - Union des Coopératives du Cameroun',
+      description: 'Série de webinaires explicatifs sur les principes fondamentaux du mouvement coopératif avec exemples pratiques.',
+      year: 2024,
+      duration: '2h 15min',
+      rating: 4.8,
+      downloads: 1456,
+      tags: ['Principes', 'Formation', 'Webinaire']
+    },
+    {
+      id: 11,
+      type: 'VIDÉO',
+      title: 'Témoignages de Réussite Coopérative',
+      author: 'Canal Documentaire Africain',
+      description: 'Documentaire présentant 10 histoires de succès de coopératives agricoles au Cameroun et en Afrique centrale.',
+      year: 2023,
+      duration: '45min',
+      rating: 4.7,
+      downloads: 1089,
+      tags: ['Témoignages', 'Success Stories', 'Documentaire']
+    },
+    {
+      id: 12,
+      type: 'FORMATION',
+      title: 'Gouvernance et Leadership Coopératif',
+      author: 'Institut Africain de Développement Coopératif',
+      description: 'Formation complète en gouvernance coopérative incluant modules interactifs, cas pratiques et certification.',
+      year: 2024,
+      duration: '40 heures',
+      rating: 4.9,
+      downloads: 567,
+      tags: ['Gouvernance', 'Leadership', 'Certification']
+    },
+    {
+      id: 13,
+      type: 'FORMATION',
+      title: 'Comptabilité et Gestion Financière Coopérative',
+      author: 'Université de Yaoundé II - Formation Continue',
+      description: 'Formation spécialisée en comptabilité coopérative selon les normes OHADA avec outils pratiques de gestion.',
+      year: 2024,
+      duration: '32 heures',
+      rating: 4.6,
+      downloads: 489,
+      tags: ['Comptabilité', 'Finance', 'OHADA']
+    }
+  ];
+
+  const categories = ['Tous', 'LIVRE', 'ARTICLE', 'GUIDE', 'RAPPORT', 'VIDÉO', 'FORMATION'];
+
+  const stats = useMemo(() => {
+    return {
+      total: 847,
+      books: 156,
+      articles: 243,
+      videos: 89,
+      guides: 127
+    };
+  }, []);
+
+  const filteredResources = useMemo(() => {
+    let filtered = resources;
+
+    if (selectedCategory !== 'Tous') {
+      filtered = filtered.filter(r => r.type === selectedCategory);
+    }
+
+    if (searchTerm) {
+      filtered = filtered.filter(r =>
+        r.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+    }
+
+    if (sortBy === 'recent') {
+      filtered = [...filtered].sort((a, b) => b.year - a.year);
+    } else if (sortBy === 'rating') {
+      filtered = [...filtered].sort((a, b) => b.rating - a.rating);
+    } else if (sortBy === 'popular') {
+      filtered = [...filtered].sort((a, b) => b.downloads - a.downloads);
+    }
+
+    return filtered;
+  }, [searchTerm, selectedCategory, sortBy]);
+
+  const getCategoryIcon = (type) => {
+    switch (type) {
+      case 'LIVRE': return <BookOpen className="w-5 h-5" />;
+      case 'ARTICLE': return <FileText className="w-5 h-5" />;
+      case 'VIDÉO': return <Video className="w-5 h-5" />;
+      case 'GUIDE': return <FileCheck className="w-5 h-5" />;
+      case 'RAPPORT': return <FileText className="w-5 h-5" />;
+      case 'FORMATION': return <Award className="w-5 h-5" />;
+      default: return <FileText className="w-5 h-5" />;
+    }
+  };
+
+  const getCategoryColor = (type) => {
+    switch (type) {
+      case 'LIVRE': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'ARTICLE': return 'bg-green-100 text-green-800 border-green-200';
+      case 'VIDÉO': return 'bg-purple-100 text-purple-800 border-purple-200';
+      case 'GUIDE': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'RAPPORT': return 'bg-red-100 text-red-800 border-red-200';
+      case 'FORMATION': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
+      {/* Header */}
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="bg-gradient-to-br from-green-600 to-blue-600 p-3 rounded-xl">
+                <BookOpen className="w-8 h-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-800">Bibliothèque COSODO</h1>
+                <p className="text-sm text-gray-600">Coopérative Agricole Solidaire de Ndoubock</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Stats Bar */}
+      <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white py-6">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="text-center">
+              <div className="text-3xl font-bold">{stats.total}</div>
+              <div className="text-sm opacity-90">Documents</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold">{stats.books}</div>
+              <div className="text-sm opacity-90">Livres</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold">{stats.articles}</div>
+              <div className="text-sm opacity-90">Articles</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold">{stats.videos}</div>
+              <div className="text-sm opacity-90">Vidéos</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold">{stats.guides}</div>
+              <div className="text-sm opacity-90">Guides</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Search and Filters */}
+        <div className="mb-8 space-y-4">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <input
+              type="text"
+              placeholder="Rechercher des ressources documentaires..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none text-lg"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+            <div className="flex flex-wrap gap-2">
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                    selectedCategory === cat
+                      ? 'bg-gradient-to-r from-green-600 to-blue-600 text-white shadow-lg'
+                      : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Filter className="w-5 h-5 text-gray-600" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-green-500"
+              >
+                <option value="recent">Plus récents</option>
+                <option value="rating">Mieux notés</option>
+                <option value="popular">Plus populaires</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Count */}
+        <div className="mb-4 text-gray-600">
+          {filteredResources.length} ressource{filteredResources.length > 1 ? 's' : ''} trouvée{filteredResources.length > 1 ? 's' : ''}
+        </div>
+
+        {/* Resources Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredResources.map(resource => (
+            <div
+              key={resource.id}
+              className="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-green-300"
+            >
+              <div className="p-6">
+                <div className="flex items-start justify-between mb-3">
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 border ${getCategoryColor(resource.type)}`}>
+                    {getCategoryIcon(resource.type)}
+                    {resource.type}
+                  </span>
+                  <div className="flex items-center gap-1 text-yellow-500">
+                    <Star className="w-4 h-4 fill-current" />
+                    <span className="text-sm font-bold text-gray-700">{resource.rating}</span>
+                  </div>
+                </div>
+
+                <h3 className="text-xl font-bold text-gray-800 mb-2 line-clamp-2 hover:text-green-600 transition-colors">
+                  {resource.title}
+                </h3>
+
+                <p className="text-sm text-gray-600 mb-3">{resource.author}</p>
+
+                <p className="text-gray-700 text-sm mb-4 line-clamp-3">
+                  {resource.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {resource.tags.slice(0, 3).map((tag, idx) => (
+                    <span key={idx} className="px-2 py-1 bg-gray-100 text-gray-600 rounded-md text-xs">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
+                  <div className="flex items-center gap-1">
+                    <Calendar className="w-4 h-4" />
+                    {resource.year}
+                  </div>
+                  <div>
+                    {resource.pages && `${resource.pages} pages`}
+                    {resource.duration && resource.duration}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                  <span className="text-xs text-gray-500 flex items-center gap-1">
+                    <Download className="w-4 h-4" />
+                    {resource.downloads} téléchargements
+                  </span>
+                  <button
+                    onClick={() => setSelectedResource(resource)}
+                    className="px-4 py-2 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-lg hover:shadow-lg transition-all font-medium text-sm"
+                  >
+                    Consulter
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {filteredResources.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-gray-400 mb-4">
+              <Search className="w-16 h-16 mx-auto" />
+            </div>
+            <h3 className="text-xl font-semibold text-gray-700 mb-2">Aucune ressource trouvée</h3>
+            <p className="text-gray-600">Essayez de modifier vos critères de recherche</p>
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-white mt-16">
+        <div className="max-w-7xl mx-auto px-4 py-12">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div>
+              <h3 className="text-lg font-bold mb-4">COSODO</h3>
+              <p className="text-gray-400 text-sm">
+                Coopérative Agricole Solidaire de Ndoubock<br />
+               Siège Social : Bangwe, Groupement Batchingou<br />
+                Commune de Bagangté, Département du NDE<br />
+                Région de l'Ouest Cameroun
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold mb-4">Contact</h3>
+              <div className="space-y-2 text-sm text-gray-400">
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
+                  eco2africa@gmail.com
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="w-4 h-4" />
+                  +237 653 320 359
+                </div>
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4" />
+                  <a href="https://cooperative-agricole-solidaire-de-ndoubock-cosodo.b12sites.com" className="hover:text-green-400 transition-colors">
+                    Site Web
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold mb-4">À propos</h3>
+              <p className="text-gray-400 text-sm">
+                Développé pour le renforcement des capacités des acteurs coopératifs au Cameroun et en Afrique
+              </p>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+            © 2024 COSODO - Tous droits réservés
+          </div>
+        </div>
+      </footer>
+
+      {/* Resource Modal */}
+      {selectedResource && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" onClick={() => setSelectedResource(null)}>
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 border ${getCategoryColor(selectedResource.type)}`}>
+                  {getCategoryIcon(selectedResource.type)}
+                  {selectedResource.type}
+                </span>
+                <button onClick={() => setSelectedResource(null)} className="text-gray-400 hover:text-gray-600">
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-800 mb-3">{selectedResource.title}</h2>
+              <p className="text-gray-600 mb-4">{selectedResource.author}</p>
+
+              <div className="flex items-center gap-4 mb-4 text-sm text-gray-600">
+                <div className="flex items-center gap-1">
+                  <Calendar className="w-4 h-4" />
+                  {selectedResource.year}
+                </div>
+                <div>
+                  {selectedResource.pages && `${selectedResource.pages} pages`}
+                  {selectedResource.duration && selectedResource.duration}
+                </div>
+                <div className="flex items-center gap-1 text-yellow-500">
+                  <Star className="w-4 h-4 fill-current" />
+                  <span className="font-bold text-gray-700">{selectedResource.rating}/5</span>
+                </div>
+              </div>
+
+              <p className="text-gray-700 mb-6">{selectedResource.description}</p>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {selectedResource.tags.map((tag, idx) => (
+                  <span key={idx} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex gap-3">
+                <button className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-lg hover:shadow-lg transition-all font-medium flex items-center justify-center gap-2">
+                  <Download className="w-5 h-5" />
+                  Télécharger
+                </button>
+                <button className="flex-1 px-6 py-3 bg-white border-2 border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition-all font-medium flex items-center justify-center gap-2">
+                  <ExternalLink className="w-5 h-5" />
+                  Consulter en ligne
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CosoDoLibrary;
